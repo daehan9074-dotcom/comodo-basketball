@@ -129,6 +129,32 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
   .day-block-top input[type="checkbox"]{width:18px;height:18px;accent-color:var(--green);cursor:pointer}
   .day-block-top .day-title{font-weight:700;font-size:1rem;color:var(--text)}
   .day-block-top .day-title .day-tag{margin-left:6px;font-size:.72rem;background:var(--green);color:#fff;padding:2px 8px;border-radius:100px;font-weight:600}
+  .day-tag.k-dine{background:#c8641b!important}
+  .day-tag.k-event{background:#5b3a7a!important}
+  /* 회식·행사 (농구 날 바로 아래에 딸리거나, 운동 없는 날 혼자 나온다) */
+  .ev-box{background:#fffaf4;border:1.5px solid #ecd2b8;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .ev-box.sub{margin:-4px 0 10px 20px;position:relative}
+  .ev-box.sub::before{content:'';position:absolute;left:-12px;top:-8px;width:10px;height:30px;border-left:2px solid #d9b48f;border-bottom:2px solid #d9b48f;border-bottom-left-radius:8px}
+  .ev-box .day-title{font-weight:700;font-size:.95rem;color:var(--text)}
+  .ev-box .day-tag{margin-left:6px;font-size:.72rem;color:#fff;padding:2px 8px;border-radius:100px;font-weight:600}
+  .ev-desc{margin-top:4px;font-size:.82rem;color:var(--label);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .ev-yn{display:flex;gap:8px;margin-top:10px}
+  .ev-yn button{flex:1;padding:10px 0;border:1.5px solid var(--border);background:#fff;border-radius:9px;font-family:inherit;font-size:.88rem;font-weight:700;color:#666;cursor:pointer}
+  .ev-yn button.on-y{background:var(--green);border-color:var(--green);color:#fff}
+  .ev-yn button.on-n{background:#c0392b;border-color:#c0392b;color:#fff}
+  .ev-more{margin-top:10px;padding-top:10px;border-top:1px dashed #ecd2b8}
+  .ev-more .ev-hint{font-size:.78rem;color:var(--label);margin-bottom:8px}
+  .ev-cnts{display:flex;gap:8px}
+  .ev-cnt{flex:1;min-width:0;text-align:center}
+  .ev-cnt .lb{font-size:.78rem;font-weight:700;color:var(--label);margin-bottom:4px}
+  .ev-cnt .st{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--border);border-radius:9px;background:#fff;overflow:hidden}
+  .ev-cnt .st button{width:32px;height:36px;flex:0 0 auto;border:none;background:#f3efe9;font-size:1.1rem;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit}
+  .ev-cnt .st b{font-size:.98rem}
+  .ev-sum{margin-top:10px;font-size:.84rem;font-weight:700;color:var(--green);text-align:right}
+  .status-ev{margin:12px 0 0 12px;padding:10px 12px;background:#fffaf4;border:1.5px solid #ecd2b8;border-radius:10px}
+  .status-ev h5{font-size:.88rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+  .status-ev h5 .day-tag,.status-section h4 .day-tag{margin-left:6px;font-size:.7rem;background:var(--green);color:#fff;padding:2px 8px;border-radius:100px;font-weight:600}
+  .status-ev .ev-total{font-size:.9rem;font-weight:700;color:#c8641b;line-height:1.6}
   .day-desc{margin-top:6px;padding-left:28px;font-size:.82rem;color:var(--label);line-height:1.6;white-space:pre-wrap;word-break:break-word}
 
   .error-msg{display:none;font-size:.78rem;color:var(--error);margin-top:6px}
@@ -175,6 +201,12 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
   .admin-day-row{border:1.5px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--field-bg)}
   .admin-day-row .sub-label{display:block;font-size:.7rem;font-weight:700;color:var(--label);letter-spacing:.05em;text-transform:uppercase;margin:4px 0 4px}
   .admin-day-row input,.admin-day-row textarea{margin-bottom:4px}
+  .adm-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+  .adm-chips button{flex:1;min-width:34px;padding:8px 0;border:1.5px solid var(--border);background:#fff;border-radius:8px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--text)}
+  .adm-chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .adm-chips button:disabled{opacity:.3;cursor:not-allowed}
+  .adm-ev{border:1.5px solid #ecd2b8;background:#fffaf4;border-radius:10px;padding:10px;margin:8px 0 0 14px}
+  .adm-note{font-size:.76rem;color:var(--label);line-height:1.5;margin:2px 0 4px}
   .admin-day-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
   .btn-sm{padding:5px 10px;font-size:.78rem;border-radius:6px;cursor:pointer;border:none;font-family:inherit;font-weight:600}
   .btn-sm.btn-danger{background:#c0392b;color:#fff}
@@ -262,7 +294,7 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
     .att-summary .as-btn .ab-tx{display:none}
     .att-summary .as-btn .ab-tx-s{display:inline}
   }
-  .att-summary .as-item{font-size:.9rem;font-weight:600;color:var(--green);white-space:nowrap}
+  .att-summary .as-item{font-size:.9rem;font-weight:600;color:var(--green);word-break:keep-all;overflow-wrap:anywhere}
   .att-summary .as-item b{font-size:1.05rem;font-weight:800;margin:0 1px}
   .att-summary .as-item.past{color:#a0a0a0;text-decoration:line-through;text-decoration-thickness:1.5px}
   .att-summary .as-empty{font-size:.85rem;color:#8aa88a}
@@ -752,7 +784,14 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
 let currentMember=null;
 let prevAttendance=null;
 let noticeText='';
-let currentDays=[];        // [{id,title,desc}]
+/* 진행일 [{id,title,desc,kind,name,date,events}]
+   kind  : '농구'(없으면 농구) | '회식' | '행사'
+   events: 농구 날 아래에 딸린 회식·행사 [{id,kind,name,desc,date}]
+   date  : 회식·행사가 열리는 실제 날짜. 매주 반복되는 농구와 달리 그 주가 지나면 화면에서 빠진다 */
+let currentDays=[];
+let evAns={};              // 작성 중인 회식·행사 응답 {id:{a:1|0,f,c,g}} — 아직 안 고르면 없음
+let formOwner='';          // 입력 칸의 내용이 누구 것인지 (이름을 바꿔 확인하면 앞사람 선택을 비운다)
+let srvEv=false;           // 서버가 회식·행사 응답을 저장할 수 있는 버전인지
 let currentAttendance=[];
 let currentMembers=[];
 let adminPw='';
@@ -809,7 +848,8 @@ function writeCache(data){
 }
 function applyInit(r){
   noticeText=r.notice||'';
-  currentDays=r.days||[];
+  currentDays=pruneDays(r.days||[]);
+  srvEv=!!r.ev;
   currentAttendance=r.attendance||[];
   currentMembers=r.members||[];
   dataReady=true;
@@ -860,15 +900,17 @@ function renderDays(){
   const sig=JSON.stringify(currentDays);
   if(sig===_daysSig&&c.querySelector('input[type="checkbox"]'))return;
   const keep=getCheckedDayTitles();   // 구성이 바뀐 경우에도 선택은 최대한 보존
-  const blocks=currentDays.map((d)=>
-    '<div class="day-block" data-day="'+esc(d.id)+'" id="block-'+esc(d.id)+'">'+
+  const blocks=currentDays.map((d)=>{
+    const ev=dayEvents(d);
+    if(!isGameDay(d))return ev.map(x=>evBoxHtml(x,false)).join('');
+    return '<div class="day-block" data-day="'+esc(d.id)+'" id="block-'+esc(d.id)+'">'+
       '<div class="day-block-top">'+
         '<input type="checkbox" id="day-'+esc(d.id)+'-cb" value="'+esc(d.title)+'" />'+
-        '<label for="day-'+esc(d.id)+'-cb" style="cursor:pointer"><span class="day-title">'+esc(d.title)+'<span class="day-tag">'+esc(String(d.id||'').toUpperCase())+'</span></span></label>'+
+        '<label for="day-'+esc(d.id)+'-cb" style="cursor:pointer"><span class="day-title">'+esc(d.title)+kindTag('농구')+'</span></label>'+
       '</div>'+
       '<div class="day-desc">'+esc(d.desc)+'</div>'+
-    '</div>'
-  ).join('');
+    '</div>'+ev.map(x=>evBoxHtml(x,true)).join('');
+  }).join('');
   const noneBlock=
     '<div class="day-block" data-day="none" id="block-none">'+
       '<div class="day-block-top">'+
@@ -882,11 +924,91 @@ function renderDays(){
   attachDayEvents();
   if(keep.length)fillDays(keep); else updateDayBlocks();
 }
+/* ===== 회식·행사 ===== */
+const KINDS=['농구','회식','행사'];
+const EV_CNT=[['f','가족'],['c','아이'],['g','게스트']];
+function isGameDay(d){return !d.kind||d.kind==='농구'}
+function gameDays(){return currentDays.filter(isGameDay)}
+function kindTag(k){return '<span class="day-tag'+(k==='회식'?' k-dine':k==='행사'?' k-event':'')+'">'+esc(k)+'</span>'}
+/* 그 진행일에 딸린 회식·행사. label 은 문장용('수요일 회식'), head 는 종류 표시와 나란히 쓰는 제목 */
+function dayEvents(d){
+  const mk=x=>({id:x.id,kind:x.kind,desc:x.desc||'',date:x.date||'',
+    label:d.title+' '+(x.name||x.kind),head:d.title+(x.name?' '+x.name:'')});
+  return isGameDay(d)?(d.events||[]).map(mk):[mk(d)];
+}
+function allEvents(){return currentDays.reduce((l,d)=>l.concat(dayEvents(d)),[])}
+/* 이번 주(월요일 06:00 시작)보다 앞선 날짜의 회식·행사는 뺀다 */
+function pruneDays(days){
+  const from=fmtDate(weekStart(kstNow()));
+  const live=x=>!x.date||x.date>=from;
+  return days.filter(d=>isGameDay(d)||live(d)).map(d=>
+    d.events?Object.assign({},d,{events:d.events.filter(live)}):d);
+}
+function evExtra(x){return (x.f||0)+(x.c||0)+(x.g||0)}
+function evExtraText(x){return EV_CNT.filter(k=>x[k[0]]).map(k=>k[1]+' '+x[k[0]]).join('·')}
+/* '12/23(수)' — 다음 주 모임을 미리 만들 수 있으므로 날짜를 꼭 보여 준다 */
+function evDateText(s){const d=parseDate(s);return d?(d.getMonth()+1)+'/'+d.getDate()+'('+WD_NAMES[d.getDay()]+')':''}
+function evBoxHtml(ev,sub){
+  return '<div class="ev-box'+(sub?' sub':'')+'" data-ev="'+esc(ev.id)+'">'+
+    '<span class="day-title">'+esc(ev.head)+kindTag(ev.kind)+'</span>'+
+    '<div class="ev-desc">'+(ev.date?'🗓 '+evDateText(ev.date)+(ev.desc?'\n':''):'')+esc(ev.desc)+'</div>'+
+    '<div class="ev-ctl">'+evCtlHtml(ev.id)+'</div></div>';
+}
+function evCtlHtml(id){
+  const x=evAns[id];
+  return '<div class="ev-yn">'+
+      '<button type="button" data-yn="1" class="'+(x&&x.a?'on-y':'')+'">참석</button>'+
+      '<button type="button" data-yn="0" class="'+(x&&!x.a?'on-n':'')+'">불참</button></div>'+
+    (x&&x.a?'<div class="ev-more"><div class="ev-hint">함께 오는 분이 있으면 인원을 눌러 주세요 (본인 제외)</div><div class="ev-cnts">'+
+      EV_CNT.map(k=>'<div class="ev-cnt"><div class="lb">'+k[1]+'</div><div class="st">'+
+        '<button type="button" data-cnt="'+k[0]+'" data-d="-1" aria-label="'+k[1]+' 줄이기">−</button><b>'+(x[k[0]]||0)+'</b>'+
+        '<button type="button" data-cnt="'+k[0]+'" data-d="1" aria-label="'+k[1]+' 늘리기">+</button></div></div>').join('')+
+      '</div><div class="ev-sum">본인 포함 총 '+(1+evExtra(x))+'명</div></div>':'');
+}
+function paintEvents(){
+  document.querySelectorAll('#daysContainer .ev-box').forEach(b=>{
+    b.querySelector('.ev-ctl').innerHTML=evCtlHtml(b.dataset.ev);
+  });
+}
+function onEvClick(box,btn){
+  const id=box.dataset.ev;
+  if(btn.dataset.yn==='1'){
+    if(!evAns[id]||!evAns[id].a)evAns[id]={a:1,f:0,c:0,g:0};
+    const noneCb=document.getElementById('day-none-cb');
+    if(noneCb)noneCb.checked=false;
+    updateDayBlocks();
+  }else if(btn.dataset.yn==='0'){
+    evAns[id]={a:0,f:0,c:0,g:0};
+  }else if(btn.dataset.cnt){
+    const x=evAns[id],k=btn.dataset.cnt;
+    x[k]=Math.min(Math.max((x[k]||0)+Number(btn.dataset.d),0),30);
+  }
+  paintEvents();
+}
+/* 한 회식·행사의 집계. none 은 아직 답하지 않은 정회원 */
+function evTally(id){
+  const t={yes:[],no:[],none:[],f:0,c:0,g:0,total:0};
+  const done={};
+  currentAttendance.forEach(a=>{
+    const x=(a.events||{})[id];
+    if(!x)return;
+    done[a.name]=1;
+    if(!x.a){t.no.push(a.name);return}
+    const ex=evExtraText(x);
+    t.yes.push(a.name+(ex?'(+'+ex+')':''));
+    EV_CNT.forEach(k=>{t[k[0]]+=x[k[0]]||0});
+  });
+  t.total=t.yes.length+t.f+t.c+t.g;
+  currentMembers.forEach(m=>{if(!done[m.name]&&m.memberType==='정회원')t.none.push(m.name)});
+  return t;
+}
 function attachDayEvents(){
   if(_daysContainerBound)return;
   const c=document.getElementById('daysContainer');
   if(!c)return;
   c.addEventListener('click',(e)=>{
+    const box=e.target.closest('.ev-box');
+    if(box){const b=e.target.closest('button');if(b)onEvClick(box,b);return}
     const block=e.target.closest('.day-block');
     if(!block)return;
     if(e.target.tagName==='INPUT'||e.target.tagName==='LABEL')return;
@@ -910,6 +1032,8 @@ function handleDayChange(cb){
   const noneCb=document.getElementById('day-none-cb');
   if(cb.id==='day-none-cb'&&cb.checked){
     document.querySelectorAll('.day-block input[type="checkbox"]').forEach(c=>{if(c.id!=='day-none-cb')c.checked=false});
+    allEvents().forEach(ev=>{evAns[ev.id]={a:0,f:0,c:0,g:0}});
+    paintEvents();
   }else if(cb.checked&&cb.id!=='day-none-cb'){
     if(noneCb)noneCb.checked=false;
   }
@@ -925,7 +1049,7 @@ function lookupMemberLocal(name){
   const m=currentMembers.find(x=>String(x.name||'').trim()===name);
   if(!m)return {ok:false,message:'명단에 없는 이름입니다'};
   const a=currentAttendance.find(x=>String(x.name||'').trim()===name);
-  return {ok:true,member:m,prevAttendance:a?{days:a.days||[],comment:a.comment||''}:null};
+  return {ok:true,member:m,prevAttendance:a?{days:a.days||[],comment:a.comment||'',carry:a.carry,events:a.events||{}}:null};
 }
 async function checkName(){
   const name=document.getElementById('name').value.trim();
@@ -949,11 +1073,22 @@ async function checkName(){
     }
     currentMember=r.member;
     prevAttendance=r.prevAttendance;
+    if(formOwner&&formOwner!==r.member.name){
+      evAns={};paintEvents();   // 동반 인원도 0명부터 다시
+      fillDays([]);
+      document.getElementById('commentInput').value='';
+      document.getElementById('prevVote').classList.remove('show');
+    }
+    formOwner=r.member.name;
     showMemberInfo(r.member);
     if(r.prevAttendance){
       document.getElementById('prevVote').innerHTML=
-        '⚠️ 이전에 투표한 기록이 있습니다: <b>'+(r.prevAttendance.days||[]).map(esc).join(', ')+'</b><br>제출 시 이전 내용이 수정됩니다.';
+        '⚠️ 이전에 투표한 기록이 있습니다: <b>'+esc(voteText(r.prevAttendance))+'</b><br>제출 시 이전 내용이 수정됩니다.';
       document.getElementById('prevVote').classList.add('show');
+      const pe=r.prevAttendance.events||{};
+      evAns={};
+      allEvents().forEach(ev=>{if(pe[ev.id])evAns[ev.id]=Object.assign({},pe[ev.id])});
+      paintEvents();
       fillDays(r.prevAttendance.days||[]);
       const ci=document.getElementById('commentInput');
       if(ci)ci.value=r.prevAttendance.comment||'';
@@ -961,6 +1096,13 @@ async function checkName(){
     toast('본인 확인 완료','success');
   }catch(e){toast('서버 통신 실패','error');console.error(e)}
   finally{btn.disabled=false;btn.textContent='확인'}
+}
+function voteText(a){
+  const ev=allEvents().filter(e=>(a.events||{})[e.id]&&a.events[e.id].a).map(e=>{
+    const ex=evExtraText(a.events[e.id]);
+    return e.label+(ex?'(+'+ex+')':'');
+  });
+  return (a.days||[]).concat(ev).join(', ')||'참석하는 날 없음';
 }
 function showMemberInfo(m){
   const info=document.getElementById('memberInfo');
@@ -1011,7 +1153,14 @@ document.getElementById('surveyForm').addEventListener('submit',async(e)=>{
   });
   const noneCb=document.getElementById('day-none-cb');
   if(noneCb&&noneCb.checked)days.push('모두 불참');
-  if(days.length===0){setErr('field-days','참석 가능일을 선택해 주세요.');return}
+  const evs=allEvents();
+  const evGo=evs.some(ev=>evAns[ev.id]&&evAns[ev.id].a);
+  if(days.length===0&&!evGo){setErr('field-days',"참석 가능일을 선택해 주세요. 모두 어려우면 '모두 불참'을 선택해 주세요.");return}
+  // 식당 예약 인원이 정확하도록 회식·행사는 참석·불참을 꼭 고르게 한다
+  const evMiss=evs.find(ev=>!evAns[ev.id]);
+  if(evMiss){setErr('field-days',evMiss.label+' 참석 여부를 선택해 주세요.');return}
+  const events={};
+  evs.forEach(ev=>{events[ev.id]=evAns[ev.id]});
 
   const commentEl=document.getElementById('commentInput');
   const comment=commentEl?commentEl.value.trim():'';
@@ -1025,7 +1174,7 @@ document.getElementById('surveyForm').addEventListener('submit',async(e)=>{
   btn.classList.add('loading');btn.disabled=true;
   btn.querySelector('.btn-text').textContent='처리 중...';
   try{
-    const r=await fetchJsonp(SCRIPT_URL,{action:'submit',name:currentMember.name,days:days,comment:comment});
+    const r=await fetchJsonp(SCRIPT_URL,{action:'submit',name:currentMember.name,days:days,comment:comment,events:events});
     if(r.ok){
       document.getElementById('formWrapper').style.display='none';
       document.getElementById('successScreen').classList.add('show');
@@ -1050,6 +1199,7 @@ function confirmModal(msg){
 
 document.getElementById('resetBtn').addEventListener('click',()=>{
   document.getElementById('surveyForm').reset();
+  evAns={};formOwner='';paintEvents();
   updateDayBlocks();   // reset() 은 체크만 풀고 .checked 강조는 남으므로 직접 갱신
   const ci=document.getElementById('commentInput');if(ci)ci.value='';
   document.getElementById('memberInfo').classList.remove('show');
@@ -1078,26 +1228,63 @@ async function adminAuth(){
   const pw=document.getElementById('adminPwInput').value;
   try{
     const r=await fetchJsonp(SCRIPT_URL,{action:'adminAuth',password:pw});
-    if(r.ok){adminPw=pw;openAdminPanel()}
+    if(r.ok){adminPw=pw;admStart();openAdminPanel()}
     else{toast('비밀번호가 틀렸습니다','error')}
   }catch(e){toast('통신 실패','error')}
 }
+/* 저장을 누르기 전까지는 admDraft 만 고친다 (닫으면 원래 설정 그대로) */
+let admDraft={notice:'',days:[]};
+const WD_IDS=['sun','mon','tue','wed','thu','fri','sat'];
+const ADM_WD=[1,2,3,4,5,6,0];   // 월~일 순서로 보여 준다
+function admStart(){
+  admDraft={notice:noticeText,days:currentDays.map(d=>({
+    wd:dayWeekday(d.title),title:d.title,kind:d.kind||'농구',name:d.name||'',desc:d.desc||'',date:d.date||'',
+    events:(d.events||[]).map(x=>Object.assign({},x))
+  }))};
+}
+function admKindChips(sel,kinds,call){
+  return '<div class="adm-chips">'+kinds.map(k=>
+    '<button type="button" class="'+(sel===k?'on':'')+'" onclick="'+call+',\''+k+'\')">'+k+'</button>').join('')+'</div>';
+}
+function admDateNote(wd,date){
+  if(wd<0)return '';
+  return '<div class="adm-note">🗓 '+evDateText(admEvDate(wd,date))+' 하루만 열립니다. 그 주가 지나면 화면에서 자동으로 빠집니다.</div>';
+}
 function openAdminPanel(){
-  const daysHtml=currentDays.map((d,i)=>
-    '<div class="admin-day-row" data-idx="'+i+'">'+
-      '<label class="sub-label">제목</label>'+
-      '<input type="text" class="adm-day-title" value="'+esc(d.title)+'" />'+
-      '<label class="sub-label">태그(영문 ID)</label>'+
-      '<input type="text" class="adm-day-id" value="'+esc(d.id)+'" />'+
+  const daysHtml=admDraft.days.map((d,i)=>{
+    const game=d.kind==='농구';
+    const used=admDraft.days.filter((x,j)=>j!==i).map(x=>x.wd);
+    return '<div class="admin-day-row" data-idx="'+i+'">'+
+      '<label class="sub-label">요일</label>'+
+      '<div class="adm-chips">'+ADM_WD.map(w=>
+        '<button type="button" class="'+(d.wd===w?'on':'')+'"'+(used.includes(w)?' disabled':'')+
+        ' onclick="admSetWd('+i+','+w+')">'+WD_NAMES[w]+'</button>').join('')+'</div>'+
+      '<label class="sub-label">종류</label>'+admKindChips(d.kind,KINDS,'admSetKind('+i+',-1')+
+      (game?'':admDateNote(d.wd,d.date)+
+        '<label class="sub-label">이름 (선택)</label>'+
+        '<input type="text" class="adm-day-name" maxlength="20" placeholder="예: 망년회" value="'+esc(d.name)+'" />')+
       '<label class="sub-label">설명</label>'+
-      '<textarea class="adm-day-desc" rows="3">'+esc(d.desc)+'</textarea>'+
-      '<div class="admin-day-actions"><button class="btn-sm btn-danger" onclick="admRemoveDay('+i+')">삭제</button></div>'+
-    '</div>'
-  ).join('');
+      '<textarea class="adm-day-desc" rows="3" placeholder="📍 장소&#10;🕖 시간">'+esc(d.desc)+'</textarea>'+
+      (game?d.events.map((x,j)=>
+        '<div class="adm-ev" data-ev="'+j+'">'+
+          '<label class="sub-label">농구와 같은 날 여는 모임</label>'+admKindChips(x.kind,['회식','행사'],'admSetKind('+i+','+j)+
+          admDateNote(d.wd,x.date)+
+          '<label class="sub-label">이름 (선택)</label>'+
+          '<input type="text" class="adm-ev-name" maxlength="20" placeholder="예: 망년회" value="'+esc(x.name)+'" />'+
+          '<label class="sub-label">설명</label>'+
+          '<textarea class="adm-ev-desc" rows="2" placeholder="📍 식당 이름&#10;🕙 21:50 ~">'+esc(x.desc)+'</textarea>'+
+          '<div class="admin-day-actions"><button type="button" class="btn-sm btn-danger" onclick="admRemoveEvent('+i+','+j+')">모임 삭제</button></div>'+
+        '</div>').join(''):'')+
+      '<div class="admin-day-actions">'+
+        (game?'<button type="button" class="btn-sm btn-secondary" onclick="admAddEvent('+i+')">+ 이 날 회식·행사 추가</button>':'')+
+        '<button type="button" class="btn-sm btn-danger" onclick="admRemoveDay('+i+')">삭제</button></div>'+
+    '</div>';
+  }).join('');
+  const box=document.getElementById('modalBox'),top=document.getElementById('admDays')?box.scrollTop:0;
   openModal(
     '<h3>⚙️ 관리자 설정</h3>'+
     '<div class="field"><label class="main-label">📢 공지사항</label>'+
-    '<textarea id="admNotice" rows="4">'+esc(noticeText)+'</textarea></div>'+
+    '<textarea id="admNotice" rows="4">'+esc(admDraft.notice)+'</textarea></div>'+
     '<div class="field"><label class="main-label">📅 참석 가능일 / 설명</label>'+
     '<div id="admDays">'+daysHtml+'</div>'+
     '<button class="tg-btn" onclick="admAddDay()" style="margin-top:8px">+ 날짜 추가</button></div>'+
@@ -1107,46 +1294,71 @@ function openAdminPanel(){
       '<button class="btn-primary" onclick="admSave()">저장</button>'+
     '</div>'
   );
+  box.scrollTop=top;   // 칸을 고칠 때마다 맨 위로 튀지 않게
 }
-function collectAdminDays(){
-  const rows=document.querySelectorAll('#admDays .admin-day-row');
-  const list=[];
-  rows.forEach(r=>{
-    const id=r.querySelector('.adm-day-id').value.trim();
-    const title=r.querySelector('.adm-day-title').value.trim();
-    const desc=r.querySelector('.adm-day-desc').value;
-    if(id&&title)list.push({id,title,desc});
+/* 입력 중인 글자를 admDraft 로 옮긴다 (다시 그리기 전에 항상 호출) */
+function admCollect(){
+  admDraft.notice=document.getElementById('admNotice').value;
+  document.querySelectorAll('#admDays .admin-day-row').forEach(r=>{
+    const d=admDraft.days[+r.dataset.idx];
+    d.desc=r.querySelector('.adm-day-desc').value;
+    const nm=r.querySelector('.adm-day-name');
+    if(nm)d.name=nm.value.trim();
+    r.querySelectorAll('.adm-ev').forEach(b=>{
+      const x=d.events[+b.dataset.ev];
+      x.name=b.querySelector('.adm-ev-name').value.trim();
+      x.desc=b.querySelector('.adm-ev-desc').value;
+    });
   });
-  return list;
+}
+function admEdit(fn){admCollect();fn(admDraft.days);openAdminPanel()}
+function admSetWd(i,w){admEdit(l=>{l[i].wd=w})}
+function admSetKind(i,j,k){admEdit(l=>{(j<0?l[i]:l[i].events[j]).kind=k})}
+function admRemoveDay(i){admEdit(l=>l.splice(i,1))}
+function admRemoveEvent(i,j){admEdit(l=>l[i].events.splice(j,1))}
+function admAddEvent(i){
+  admEdit(l=>l[i].events.push({id:'e'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),kind:'회식',name:'',desc:'',date:''}));
 }
 function admAddDay(){
-  const notice=document.getElementById('admNotice').value;
-  const list=collectAdminDays();
-  list.push({id:'sat',title:'토요일',desc:'📍 중문고 체육관\n🕖 19:00 ~ 21:00'});
-  noticeText=notice;currentDays=list;
-  openAdminPanel();
+  const wd=[6,0,1,2,3,4,5].find(w=>!admDraft.days.some(d=>d.wd===w));
+  if(wd==null){toast('모든 요일이 이미 있습니다','error');return}
+  admEdit(l=>l.push({wd,title:'',kind:'농구',name:'',desc:'📍 중문고 체육관\n🕖 19:00 ~ 21:00',date:'',events:[]}));
 }
-function admRemoveDay(i){
-  const notice=document.getElementById('admNotice').value;
-  const list=collectAdminDays();
-  list.splice(i,1);
-  noticeText=notice;currentDays=list;
-  openAdminPanel();
+/* 회식·행사 날짜: 정해 둔 날짜가 아직 그 요일로 유효하면 그대로, 아니면 다음에 오는 그 요일 */
+function admEvDate(wd,date){
+  const now=kstNow(),old=parseDate(date);
+  if(old&&old.getDay()===wd&&date>=fmtDate(weekStart(now)))return date;
+  const t=WD_NAMES[wd]+'요일',d=dayDateInWeek(t,now);
+  if(isDayPassed(t))d.setDate(d.getDate()+7);
+  return fmtDate(d);
 }
 async function admSave(){
-  const notice=document.getElementById('admNotice').value;
-  const days=collectAdminDays();
-  if(days.length===0){toast('최소 1개 이상의 날짜가 필요합니다','error');return}
+  admCollect();
+  const notice=admDraft.notice;
+  if(admDraft.days.length===0){toast('최소 1개 이상의 날짜가 필요합니다','error');return}
+  if(admDraft.days.some(d=>d.wd<0)){toast('요일을 선택해 주세요','error');return}
+  const days=admDraft.days.slice().sort((a,b)=>(a.wd||7)-(b.wd||7)).map(d=>{
+    // 참석 기록은 제목으로 묶이므로, 요일을 안 바꿨으면 원래 제목을 그대로 둔다
+    const o={id:WD_IDS[d.wd],title:dayWeekday(d.title)===d.wd?d.title:WD_NAMES[d.wd]+'요일',desc:d.desc,kind:d.kind};
+    if(d.kind!=='농구'){o.name=d.name;o.date=admEvDate(d.wd,d.date)}
+    else if(d.events.length)o.events=d.events.map(x=>({id:x.id,kind:x.kind,name:x.name,desc:x.desc,date:admEvDate(d.wd,x.date)}));
+    return o;
+  });
+  // 서버가 옛 버전이면 회식·행사 응답이 저장되지 않는다 → 미리 막는다
+  if(!srvEv&&days.some(d=>!isGameDay(d)||d.events)){
+    toast('서버(Apps Script)를 새 버전으로 배포한 뒤 회식·행사를 추가해 주세요','error');return;
+  }
   try{
     const r=await fetchJsonp(SCRIPT_URL,{action:'saveConfig',password:adminPw,notice,days});
     if(r.ok){
       noticeText=notice;currentDays=days;
-      renderNotice();renderDays();
+      renderNotice();renderDays();renderAttSummary();
       closeModal();toast('설정 저장 완료','success');
     }else{toast(r.message||'저장 실패','error')}
   }catch(e){toast('통신 실패','error')}
 }
 async function admResetPage(){
+  admCollect();
   const ok=await confirmModal('모든 참석 기록이 백업 후 삭제됩니다. 계속하시겠습니까?');
   if(!ok){openAdminPanel();return}
   try{
@@ -1178,12 +1390,26 @@ function renderStatusModal(){
   const commentBody=commentHtml||'<span class="comment-empty">아직 남긴 한마디가 없습니다.</span>';
   const commentSection='<div class="comment-box" style="margin-bottom:14px"><div class="comment-label">💬 한마디</div>'+commentBody+'</div>';
   const voted={};
-  currentAttendance.forEach(a=>{voted[a.name]=a});
+  // carry: 지난주에 다음 회식·행사만 미리 답한 사람 → 이번 주 농구는 아직 미투표
+  currentAttendance.forEach(a=>{if(!a.carry)voted[a.name]=a});
   const noneAll=[];
   currentMembers.forEach(m=>{
     if(!voted[m.name]&&m.memberType==='정회원')noneAll.push(m.name);
   });
+  const evHtml=ev=>{
+    const t=evTally(ev.id);
+    return '<div class="status-ev"><h5>'+esc(ev.head)+kindTag(ev.kind)+' <span style="font-weight:500;color:#888">'+evDateText(ev.date)+'</span></h5>'+
+      '<div class="ev-total">총 '+t.total+'명 <span style="font-weight:500;color:#666">= 회원 '+t.yes.length+' · 가족 '+t.f+' · 아이 '+t.c+' · 게스트 '+t.g+'</span></div>'+
+      '<div class="status-row"><span><span class="tag tag-yes">참석</span>'+t.yes.length+'명</span></div>'+
+      '<div class="status-names">'+(t.yes.map(esc).join(', ')||'-')+'</div>'+
+      '<div class="status-row"><span><span class="tag tag-no">불참</span>'+t.no.length+'명</span></div>'+
+      '<div class="status-names">'+(t.no.map(esc).join(', ')||'-')+'</div>'+
+      '<div class="status-row"><span><span class="tag tag-none">미응답</span>'+t.none.length+'명</span></div>'+
+      '<div class="status-names">'+(t.none.map(esc).join(', ')||'-')+'</div></div>';
+  };
   const sections=currentDays.map(d=>{
+    const evs=dayEvents(d).map(evHtml).join('');
+    if(!isGameDay(d))return '<div class="status-section">'+evs+'</div>';
     const yes=[],no=[];
     currentMembers.forEach(m=>{
       const a=voted[m.name];
@@ -1196,12 +1422,12 @@ function renderStatusModal(){
       if(a.days.includes(d.title))yes.push(m.name);
       else if(isRegular)no.push(m.name);
     });
-    return '<div class="status-section"><h4>'+esc(d.title)+'</h4>'+
+    return '<div class="status-section"><h4>'+esc(d.title)+kindTag('농구')+'</h4>'+
       '<div class="status-row"><span><span class="tag tag-yes">참석</span>'+yes.length+'명</span></div>'+
       '<div class="status-names">'+(yes.map(esc).join(', ')||'-')+'</div>'+
       '<div class="status-row"><span><span class="tag tag-no">불참</span>'+no.length+'명</span></div>'+
       '<div class="status-names">'+(no.map(esc).join(', ')||'-')+'</div>'+
-      '</div>';
+      evs+'</div>';
   }).join('');
   const noneSection='<div class="status-section none"><h4>미투표</h4>'+
     '<div class="status-row"><span><span class="tag tag-none">미투표</span>'+noneAll.length+'명</span></div>'+
@@ -1230,7 +1456,8 @@ document.getElementById('teamBtn').addEventListener('click',async()=>{
     // 배정 작업 중 화면이 튀지 않도록, 최신 데이터는 조용히 갱신만 한다
     loadInit();
   }
-  if(currentDays.length>0&&!currentDays.some(d=>d.title===tgDay))tgDay=currentDays[0].title;
+  const gd=gameDays();
+  if(gd.length>0&&!gd.some(d=>d.title===tgDay))tgDay=gd[0].title;
   tgTeams=[];tgPool=[];
   renderTeamGenerator();
 });
@@ -1240,7 +1467,7 @@ function tgTeamLabel(i){
   return String.fromCharCode(65+i);
 }
 function renderTeamGenerator(){
-  const dayBtns=currentDays.map(d=>
+  const dayBtns=gameDays().map(d=>
     '<button class="tg-btn'+(tgDay===d.title?' active':'')+'" onclick="tgSetDay(\''+esc(d.title).replace(/'/g,"\\'")+'\')">'+esc(d.title)+'</button>'
   ).join('');
   const compOptions=[
@@ -1948,11 +2175,12 @@ function renderAttSummary(){
     el.innerHTML='<span class="as-empty">참석 가능일이 설정되지 않았습니다.</span>';
     return;
   }
+  const item=(label,n,past)=>'<span class="as-item'+(past?' past':'')+'">'+esc(label)+' 참석자 현재 <b>'+n+'</b>명</span>';
+  const today=fmtDate(kstNow());
   el.innerHTML=currentDays.map(d=>{
-    const n=currentAttendance.filter(a=>(a.days||[]).indexOf(d.title)>=0).length;
     // 경기가 끝난 요일은 회색 + 취소선
-    return '<span class="as-item'+(isDayPassed(d.title)?' past':'')+'">'+
-      esc(d.title)+' 참석자 현재 <b>'+n+'</b>명</span>';
+    const game=isGameDay(d)?item(d.title,currentAttendance.filter(a=>(a.days||[]).indexOf(d.title)>=0).length,isDayPassed(d.title)):'';
+    return game+dayEvents(d).map(ev=>item(ev.label,evTally(ev.id).total,!!ev.date&&ev.date<today)).join('');
   }).join('');
 }
 
@@ -2085,7 +2313,7 @@ function rsCanEdit(date){return !!adminPw||date===rsToday()}
 /* 오늘 날짜에 해당하는 진행일. 설정된 진행일이 없으면 'O요일' */
 function rsTodayDay(){
   const t=rsToday();
-  const m=currentDays.find(d=>fmtDate(dayDateInWeek(d.title))===t);
+  const m=gameDays().find(d=>fmtDate(dayDateInWeek(d.title))===t);
   return m?m.title:WD_NAMES[kstNow().getDay()]+'요일';
 }
 
@@ -2315,7 +2543,7 @@ function rsRenderSetup(){
   rsView='setup';
   rsAutoGame();
   const today=rsToday();
-  const dayBtns=currentDays.map(d=>
+  const dayBtns=gameDays().map(d=>
     '<button class="tg-btn'+(!rsPast&&rsDay===d.title?' active':'')+'" onclick="rsPickDay(\''+jsq(d.title)+'\')">'+esc(d.title)+
     (fmtDate(dayDateInWeek(d.title))===today?' (오늘)':'')+'</button>'
   ).join('')||'<span style="font-size:.85rem;color:#aaa">진행일이 설정되지 않았습니다</span>';
@@ -2611,7 +2839,7 @@ function rsPickPastGo(date){
   }else if(d){
     // 저장 기록이 없으면 고른 날짜의 실제 요일을 진행일로 쓴다.
     // (설정된 진행일과 같은 요일이면 그 제목을 그대로 사용)
-    const m=currentDays.find(x=>dayWeekday(x.title)===d.getDay());
+    const m=gameDays().find(x=>dayWeekday(x.title)===d.getDay());
     rsDay=m?m.title:WD_NAMES[d.getDay()]+'요일';
   }
   rsLoadTeams();
