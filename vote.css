@@ -1,0 +1,60 @@
+/* 투표 화면 (vote.js). 모두 .vt 안에서만 쓴다. 고치면 코모도 참석자 폴더의 vote.css 에도 복사한다 */
+.vt .vt-g8{margin-top:8px}.vt .vt-g12{margin-top:12px}.vt .vt-g16{margin-top:16px}
+.vt .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt .vt-new{margin-bottom:14px}
+.vt .vt-bk{font-size:.86rem;font-weight:700;color:var(--green);margin-bottom:10px;padding:4px 0}
+.vt .vt-card{width:100%;text-align:left;display:block}
+.vt .vt-hd{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.vt .vt-t{font-weight:800;font-size:1.02rem;overflow-wrap:anywhere}
+.vt .vt-top{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:.86rem;background:var(--green-stripe);border-radius:10px;padding:8px 10px}
+.vt .vt-top b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.vt .vt-r{margin-left:auto;white-space:nowrap}
+.vt .vt-m{font-size:.78rem;color:var(--label);margin-top:7px}.vt .vt-no{color:var(--error)}
+.vt .vt-1st{background:var(--accent,var(--green));color:#fff;font-size:.7rem;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.vt .vt-my{margin-top:10px;background:var(--green-stripe);border-radius:10px;padding:8px 10px;font-size:.84rem;overflow-wrap:anywhere}
+/* 순위·글자 항목 한 줄 */
+.vt .vt-rk{position:relative;display:flex;align-items:center;gap:10px;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px;overflow:hidden;background:#fff;width:100%;text-align:left;color:var(--text);font-size:.92rem}
+.vt .vt-rk.on{border-color:var(--green)}
+.vt .vt-rk .bar{position:absolute;inset:0 auto 0 0;background:var(--green-light);transition:width .35s}
+.vt .vt-rk>*:not(.bar){position:relative}
+.vt .vt-rk .no{font-weight:900;width:32px;flex:none;color:var(--label);font-size:.84rem}.vt .vt-rk .no.w{color:var(--accent,var(--green))}
+.vt .vt-rk .bd{min-width:0;overflow-wrap:anywhere}.vt .vt-rk .nm{font-weight:700}
+.vt .vt-rk .who{display:block;font-size:.74rem;color:var(--label);margin-top:2px}
+.vt .vt-rk .n{margin-left:auto;font-weight:900;white-space:nowrap}
+.vt .vt-rk .ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--border);background:#fff;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.82rem;font-weight:800}
+.vt .vt-rk.on .ck{background:var(--green);border-color:var(--green)}
+.vt .vt-tw{display:flex;gap:6px;align-items:stretch}.vt .vt-tw .vt-rk{flex:1;min-width:0}
+.vt .vt-x{margin-top:8px;padding:0 9px;color:var(--label);font-weight:700;font-size:.82rem;flex:none}
+.vt .vt-rec{display:inline-block;font-size:.68rem;font-weight:700;color:#a8480c;background:#fff1e3;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+/* 고르기 단추 */
+.vt .vt-cd{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.vt .vt-cd button{padding:9px 13px;border:1.5px solid var(--border);border-radius:20px;background:#fff;font-size:.86rem;font-weight:600;color:var(--text)}
+.vt .vt-opt{display:flex;gap:6px;margin-top:4px}
+.vt .vt-opt button{flex:1;padding:9px 4px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:.82rem;font-weight:700;color:var(--label)}
+.vt .vt-cd button.on,.vt .vt-opt button.on{background:var(--green);border-color:var(--green);color:#fff}
+.vt .vt-st{display:flex;gap:8px;align-items:center}.vt .vt-st .vt-opt{margin:0}
+.vt .vt-st .s{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;background:#fff}
+.vt .vt-st .s button{width:44px;height:42px;font-size:1.2rem;font-weight:700;background:var(--green-stripe);color:var(--text)}.vt .vt-st .s b{min-width:62px;text-align:center}
+.vt .vt-it{margin-bottom:6px}
+.vt .vt-blk{margin-top:14px;border:1.5px solid var(--error);background:#fff5f3;border-radius:12px;padding:12px;font-size:.86rem;line-height:1.5}.vt .vt-blk>b{color:var(--error)}
+/* 사진 항목 */
+.vt .vt-lay{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.8rem;color:var(--label);font-weight:700}
+.vt .vt-lay .vt-opt{margin:0;flex:1}.vt .vt-lay .vt-opt button{padding:7px 4px}
+.vt .vt-gds{display:grid;gap:10px;margin-top:10px}.vt .vt-gds.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.vt .vt-gds.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vt .vt-gd{border:2px solid var(--border);border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column;min-width:0}.vt .vt-gd.on{border-color:var(--green)}
+.vt .vt-img{position:relative;width:100%;height:150px;background:#eef0f3;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:.8rem;overflow:hidden}
+.vt .vt-img img{width:100%;height:100%;object-fit:contain}
+.vt .vt-gd .vt-img{cursor:zoom-in}.vt .vt-img .vt-1st{position:absolute;left:7px;top:7px}
+.vt .vt-pv{border-radius:12px}.vt .vt-big{height:min(300px,45vh)}
+.vt .vt-b{padding:11px 12px 12px;flex:1;display:flex;flex-direction:column}.vt .vt-b>.btn{margin-top:auto}
+.vt .vt-b .muted{margin-bottom:5px}
+.vt .vt-nr{display:flex;align-items:center;gap:8px}.vt .vt-nr b{font-size:1rem;min-width:0}.vt .vt-nr .n{margin-left:auto;font-weight:900;font-size:1.05rem;white-space:nowrap}
+.vt .vt-l{display:inline-block;font-size:.84rem;font-weight:700;color:#1c5fb0;margin-top:4px}
+.vt .vt-mt{height:9px;border-radius:9px;background:#e9ecf1;margin:9px 0 5px;overflow:hidden;flex:none}.vt .vt-mt i{display:block;height:100%;background:var(--accent,var(--green));transition:width .35s}
+.vt .c2 .vt-img{height:104px}.vt .c2 .vt-b{padding:8px 9px 9px}.vt .c2 .vt-nr b{font-size:.88rem}.vt .c2 .vt-nr .n{font-size:.92rem}.vt .c2 .vt-mt{height:7px;margin:6px 0 4px}.vt .c2 .btn{padding:8px 4px;font-size:.82rem}.vt .c2 .muted{font-size:.74rem}
+.vt .c3 .vt-gd{border-radius:11px}.vt .c3 .vt-img{height:82px}.vt .c3 .vt-b{padding:6px 6px 7px}.vt .c3 .vt-nr{display:block}.vt .c3 .vt-nr b{display:block;font-size:.78rem}.vt .c3 .vt-nr .n{font-size:.84rem}.vt .c3 .vt-mt{height:6px;margin:4px 0 6px}.vt .c3 .btn{padding:7px 2px;font-size:.76rem;border-radius:8px}
+/* 위에 뜨는 창 */
+.vt-ov{position:fixed;inset:0;background:rgba(10,14,22,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:55}
+.vt-ov .vt-box{background:#fff;color:var(--text);border-radius:16px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
+.vt-ov .vt-pad{padding:16px}.vt-ov h3{font-size:1.02rem}
+@media(min-width:700px){.vt .c2 .vt-img{height:170px}.vt .c3 .vt-img{height:130px}}

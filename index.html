@@ -62,8 +62,8 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
     .top-btn .tb-tx-s{display:inline}
     .top-btn.icon-only{flex:0 0 auto;padding:9px 11px;font-size:.95rem}
   }
-  /* 아주 좁은 화면(345px 이하): 이모지를 빼서 글자 크기를 지킨다 (관리자 아이콘은 유지) */
-  @media(max-width:345px){
+  /* 좁은 화면(430px 이하, 버튼 6개): 이모지를 빼서 글자 크기를 지킨다 (관리자 아이콘은 유지) */
+  @media(max-width:430px){
     .top-btn:not(.icon-only) .tb-ic{display:none}
     .top-btn{gap:0;padding:9px 3px}
   }
@@ -679,7 +679,26 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
     .card-header,.card-body{padding-left:22px;padding-right:22px}
     .team-logo{max-width:100px;max-height:85px}
   }
+  /* 투표: vote.css(앱과 같은 파일)가 쓰는 기본 모양을 이 페이지에도 맞춰 둔다 */
+  .vt button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+  .vt .card{max-width:none;margin:0 0 12px;border-radius:14px;box-shadow:none;border:1.5px solid #e6e1d8;padding:14px;overflow:visible}
+  .vt h2{font-size:1rem;margin-bottom:6px}.vt h3{font-size:1.05rem;color:var(--green)}
+  .vt .row{display:flex;gap:8px;align-items:center}.vt .grow{flex:1;min-width:0}
+  .vt .muted{font-size:.8rem;color:var(--label);line-height:1.5;margin:0}.vt .muted.vt-g8{margin-top:8px}.vt .muted.vt-g12{margin-top:12px}
+  .vt .empty{color:#8b8579;font-size:.86rem;padding:6px 0;margin:0}
+  .vt label.f{display:block;font-size:.8rem;font-weight:700;color:var(--label);margin:12px 0 5px}
+  .vt input.in{width:100%;background:var(--field-bg);border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:16px;color:var(--text)}
+  .vt .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 15px;border-radius:11px;font-weight:700;font-size:.9rem;background:var(--green);color:#fff;cursor:pointer;white-space:nowrap}
+  .vt .btn.block{width:100%}.vt .btn.sm{padding:7px 11px;font-size:.8rem;border-radius:9px}
+  .vt .btn.line{background:#fff;color:var(--green);border:1.5px solid var(--green)}.vt .btn.gray{background:#ece8e1;color:var(--text)}.vt .btn.danger{background:#fff;color:var(--error);border:1.5px solid var(--error)}
+  .vt .chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:.74rem;font-weight:700;background:var(--green-light);color:var(--green)}
+  .vt .chip.gray{background:#eee;color:#666}.vt .chip.orange{background:#fdf0e6;color:#b95a1c}.vt .chip.warn{background:#fdecea;color:var(--error)}
+  .vt .vt-adm{font-size:.78rem;color:var(--label);text-decoration:underline;padding:4px 0}
+  #vtOv{z-index:1800}.vt-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.modal .vt-mh h3{margin:0}
+  .vt-wait{text-align:center;color:var(--label);padding:30px 0}#vtBox.vt-busy{opacity:.55;pointer-events:none}
+  @media(max-width:620px){.modal:has(#vtBox){padding:16px 12px}}
 </style>
+<link rel="stylesheet" href="vote.css" />
 </head>
 <body>
 
@@ -703,6 +722,7 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
 
 <div class="top-bar">
   <button class="top-btn" id="statusBtn"><span class="tb-ic">📊</span><span class="tb-tx">참가 현황</span><span class="tb-tx-s">참가현황</span></button>
+  <button class="top-btn" id="voteBtn"><span class="tb-ic">🗳️</span><span class="tb-tx">투표</span><span class="tb-tx-s">투표</span></button>
   <button class="top-btn" id="teamBtn"><span class="tb-ic">🏀</span><span class="tb-tx">팀 생성기</span><span class="tb-tx-s">팀생성기</span></button>
   <button class="top-btn" id="sheetBtn"><span class="tb-ic">📝</span><span class="tb-tx">기록 입력</span><span class="tb-tx-s">기록입력</span></button>
   <button class="top-btn" id="playerStatBtn"><span class="tb-ic">📈</span><span class="tb-tx">선수 기록</span><span class="tb-tx-s">선수기록</span></button>
@@ -776,6 +796,7 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
 <div class="modal-backdrop" id="modal"><div class="modal" id="modalBox"></div></div>
 <div class="modal-backdrop" id="alertLayer"><div class="modal" id="alertBox"></div></div>
 
+<script src="vote.js"></script>
 <script>
 // ⚙️ SCRIPT_URL 과 fetchJsonp 는 <head> 최상단 스크립트에 정의되어 있습니다
 //    (초기 데이터 요청을 CSS/폰트 로딩과 병렬로 먼저 시작하기 위함)
@@ -2725,10 +2746,10 @@ function rsPastGate(){
   rsAdminLogin(rsPastDialog);
 }
 let _rsAdmNext=null;
-function rsAdminLogin(next){
+function rsAdminLogin(next,sub){
   _rsAdmNext=next||null;
   popupHtml('<h3>⚙️ 관리자 로그인</h3>'+
-    '<p class="pop-sub">지난 경기 기록은 관리자만 입력·수정할 수 있습니다.</p>'+
+    '<p class="pop-sub">'+(sub||'지난 경기 기록은 관리자만 입력·수정할 수 있습니다.')+'</p>'+
     '<div class="field"><label class="main-label">비밀번호</label>'+
     '<input type="password" id="rsAdmPw" placeholder="비밀번호" autocomplete="off" /></div>'+
     '<div class="modal-actions"><button class="btn-secondary" onclick="closePopup()">취소</button>'+
@@ -4454,6 +4475,95 @@ function psRenderDate(r){
     true
   );
 }
+
+/* ===== 투표 =====
+   화면은 vote.js('나의 농구팀' 앱과 같은 파일)가 그리고, 여기서는 이름 입력과 서버 연결만 맡는다. */
+const VT_DEV=(()=>{   // 익명 투표에서 '내 선택'을 투표한 기기에서만 보여 주기 위한 표시
+  try{let d=localStorage.getItem('komodo_vote_dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('komodo_vote_dev',d)}return d}catch(e){return 'x'}
+})();
+let vtName='';            // 확인을 마친 이름
+let vtPolls=null,vtAt=0;  // 받아 둔 목록과 받은 시각
+let vtTyped='';
+const vtPics={};          // 사진 id → 그림 (받는 중이면 '')
+let vtWant=[],vtTimer=0;
+const vtBase=()=>({name:vtName,dev:VT_DEV,password:adminPw});
+const vtOld=m=>/알 수 없는 action/.test(m||'');
+async function vtCall(p,post){
+  const body=Object.assign(vtBase(),p);
+  let r;
+  try{
+    // 사진은 주소에 담을 수 없어 POST 로 보낸다 (text/plain 이라 사전 확인 요청이 없다)
+    r=post?await (await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})).json():await fetchJsonp(SCRIPT_URL,body);
+  }catch(e){throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요')}
+  if(!r||!r.ok)throw new Error(vtOld(r&&r.message)?'투표 서버를 준비하고 있습니다. 잠시 뒤 다시 열어 주세요':(r&&r.message)||'서버 오류');
+  if(r.polls){vtPolls=r.polls;vtAt=Date.now()}
+  return r;
+}
+const vtOpen=()=>!!document.getElementById('vtBox')&&document.getElementById('modal').classList.contains('show');
+async function vtFresh(){const b=JSON.stringify(vtPolls);await vtCall({action:'voteList'});return b!==JSON.stringify(vtPolls)}
+const vtTyping=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('.vt')&&/INPUT|TEXTAREA/.test(a.tagName))};
+async function vtRender(){
+  if(!document.getElementById('vtBox'))return;
+  let h;
+  try{h=await VT.html()}catch(e){h='<div class="vt"><div class="card"><p class="empty">'+esc(e.message)+'</p><button class="btn line block" onclick="vtRender()">다시 시도</button></div></div>'}
+  const box=document.getElementById('vtBox');if(box)box.innerHTML=h;
+}
+/* 화면에 나온 사진을 모아 한꺼번에 받는다 */
+function vtSrc(img){
+  if(!img||img.slice(0,5)==='data:')return img;
+  if(vtPics[img]===undefined){
+    vtPics[img]='';vtWant.push(img);clearTimeout(vtTimer);
+    vtTimer=setTimeout(async()=>{
+      const ids=vtWant;vtWant=[];
+      for(let i=0;i<ids.length;i+=6){
+        const part=ids.slice(i,i+6);
+        try{const r=await vtCall({action:'votePics',ids:part});part.forEach(k=>{vtPics[k]=r.pics[k]||'';});}
+        catch(e){part.forEach(k=>{delete vtPics[k]});return}
+        document.querySelectorAll('.vt [data-vt-src]').forEach(el=>{const s=vtPics[el.dataset.vtSrc];if(s){const im=new Image();im.src=s;im.alt=el.dataset.alt||'';el.replaceWith(im)}});
+      }
+    },30);
+  }
+  return vtPics[img];
+}
+function vtTop(){
+  return '<div class="card">'+(vtName
+    ?'<div class="row"><span class="grow"><b>'+esc(vtName)+'</b> 이름으로 투표합니다</span><button class="btn gray sm" onclick="vtNameNo()">이름 바꾸기</button></div>'
+    :'<label class="f" style="margin-top:0" for="vtNameIn">이름을 입력하고 투표하세요</label><div class="row"><input class="in grow" id="vtNameIn" maxlength="20" placeholder="홍길동" autocomplete="off" value="'+esc(vtTyped)+'" oninput="vtTyped=this.value" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();vtNameOk()}"><button class="btn" onclick="vtNameOk()">확인</button></div><p class="muted" style="margin-top:8px">회원 명단에 있는 이름만 됩니다.</p>')+
+    '<div class="row" style="margin-top:8px">'+(adminPw?'<span class="chip orange">관리자 비밀번호 확인됨</span>':'<button class="vt-adm" onclick="rsAdminLogin(vtReload,\'투표 만들기·수정·마감은 관리자만 할 수 있습니다.\')">관리자 로그인 (투표 만들기)</button>')+'</div></div>';
+}
+async function vtReload(){vtAt=0;vtPolls=null;await vtRender()}
+async function vtNameOk(){
+  const n=vtTyped.trim();if(!n)return toast('이름을 입력하세요','error');
+  if(!currentMembers.length)await loadInit();
+  if(!lookupMemberLocal(n).ok)return toast('명단에 없는 이름입니다','error');
+  vtName=n;await vtReload();toast(n+' 님, 확인했습니다','success');
+}
+function vtNameNo(){vtName='';vtTyped='';vtReload()}
+const VT=VoteUI({
+  esc,toast,render:vtRender,scope:()=>'komodo',top:vtTop,me:()=>vtName,canMake:()=>!!adminPw,bossOnly:'관리자만',imgMax:120000,src:vtSrc,
+  scrollTop:()=>{document.getElementById('modalBox').scrollTop=0},
+  needMe:()=>{document.getElementById('modalBox').scrollTop=0;const i=document.getElementById('vtNameIn');if(i)i.focus()},
+  busy:b=>{const x=document.getElementById('vtBox');if(x)x.classList.toggle('vt-busy',b)},
+  members:()=>currentMembers.map(m=>({id:m.name,name:m.name})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
+  // 받아 둔 목록을 바로 보여 주고, 20초가 지났으면 뒤에서 새로 받아 달라졌을 때만 다시 그린다 (입력 중에는 건드리지 않는다)
+  list:async()=>{
+    if(!vtPolls)await vtCall({action:'voteList'});
+    else if(Date.now()-vtAt>20000){vtAt=Date.now();vtFresh().then(c=>{if(c&&vtOpen()&&!vtTyping())vtRender()}).catch(()=>{})}
+    return vtPolls;
+  },
+  save:async(d,reset)=>(await vtCall({action:'voteSave',poll:d,reset})).v,
+  vote:async(id,item,on)=>(await vtCall({action:'voteCast',id,item,on})).v,
+  item:async(id,data)=>(await vtCall({action:'voteItem',id,data},true)).v,
+  delItem:async(id,item)=>(await vtCall({action:'voteItemDel',id,item})).v,
+  close:async id=>(await vtCall({action:'voteClose',id})).v,
+  del:async id=>(await vtCall({action:'voteDel',id})).v
+});
+document.getElementById('voteBtn').addEventListener('click',()=>{
+  if(!vtName&&currentMember)vtName=currentMember.name;   // 위에서 이름을 확인했으면 그대로 쓴다
+  VT.reset();vtPolls=null;
+  openModal('<div class="vt-mh"><h3>🗳️ 투표</h3><button class="rs-tool" onclick="closeModal()">닫기</button></div><div id="vtBox"><p class="vt-wait">투표를 불러오는 중...</p></div>');
+  vtRender();
+});
 
 /* ===== 시작 ===== */
 /* 첫 로딩 화면 닫기 (데이터가 준비되면 호출) */
