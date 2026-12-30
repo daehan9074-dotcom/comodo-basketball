@@ -92,6 +92,15 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
   .vote-now.show,.vote-mine.show{display:block}
   .vote-now .vn-hd,.vote-mine .vn-hd{font-size:.9rem;font-weight:700;color:#a34d14}
   .vote-now .vn-t{font-size:.9rem;line-height:1.55;margin-top:4px;word-break:keep-all;overflow-wrap:anywhere}
+  .vote-now .vn-p{margin-top:10px;padding-top:10px;border-top:1px solid #f3d3b8}
+  .vote-now .vn-p .vn-t{margin:0;font-weight:700}
+  .vote-now .vn-m{font-size:.78rem;color:var(--label);margin-top:1px}
+  .vote-now .vn-r{display:flex;align-items:baseline;gap:8px;font-size:.86rem;line-height:1.45;margin-top:4px}
+  .vote-now .vn-k{flex:0 0 auto;font-size:.76rem;font-weight:700;color:var(--label)}
+  .vote-now .vn-n{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+  .vote-now .vn-c{flex:0 0 auto;font-weight:700}
+  .vote-now .vn-r.w .vn-k,.vote-now .vn-r.w .vn-c{color:#a34d14}
+  .vote-now .vn-r.w .vn-n{font-weight:700}
   .vote-mine .vm-row{display:flex;align-items:center;gap:10px;margin-top:8px}
   .vote-mine .vm-t{flex:1 1 auto;min-width:0;font-size:.9rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
   .vote-mine .vm-st{display:block;font-size:.78rem;font-weight:700;color:var(--error)}
@@ -4563,7 +4572,9 @@ const VT=VoteUI({
   scrollTop:()=>{document.getElementById('modalBox').scrollTop=0},
   needMe:()=>{document.getElementById('modalBox').scrollTop=0;const i=document.getElementById('vtNameIn');if(i)i.focus()},
   busy:b=>{const x=document.getElementById('vtBox');if(x)x.classList.toggle('vt-busy',b)},
-  members:()=>currentMembers.map(m=>({id:m.name,name:m.name})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
+  // 선수 투표의 기본 후보는 정회원. 게스트·휴활회원과 명단에 없는 사람은 '이름 추가'로 넣는다
+  allText:'정회원 전체',others:()=>currentMembers.filter(m=>m.memberType!=='정회원').map(m=>m.name),
+  members:()=>currentMembers.filter(m=>m.memberType==='정회원').map(m=>({id:m.name,name:m.name})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
   // 받아 둔 목록을 바로 보여 주고, 20초가 지났으면 뒤에서 새로 받아 달라졌을 때만 다시 그린다 (입력 중에는 건드리지 않는다)
   list:async()=>{
     if(!vtPolls)await vtCall({action:'voteList'});
@@ -4578,15 +4589,26 @@ const VT=VoteUI({
   del:async id=>(await vtCall({action:'voteDel',id})).v
 });
 /* ----- 첫 화면의 투표 안내 -----
-   vtOpenNow: 진행 중인 투표(제목만) · vtMine: 위에서 확인한 이름으로 받은 진행 중 투표(참여 여부 포함) */
+   vtOpenNow: 진행 중인 투표(제목·참여 인원·1~3위) · vtMine: 위에서 확인한 이름으로 받은 진행 중 투표(참여 여부 포함) */
 const VT_NOW_KEY='komodo_vote_now_v1';
 let vtOpenNow=[],vtMine=null,vtMineErr=false;
 const vtNowKst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,16);   // 마감 시각과 같은 모양(한국 시간)
 const vtLive=a=>a.filter(p=>!p.closed&&(!p.end||p.end>vtNowKst()));
+// 표를 받은 항목의 1~3위. 표 수가 같으면 한 줄에 묶는다(공동 순위)
+function vtTop3(p){
+  const got=p.items.filter(o=>o.n>0),ns=[...new Set(got.map(o=>o.n))].sort((a,b)=>b-a);
+  return ns.map(n=>({k:1+got.filter(o=>o.n>n).length,n,names:got.filter(o=>o.n===n).map(o=>o.name)})).filter(r=>r.k<=3);
+}
+function vtTopHtml(p){
+  if(!p.top)return '';
+  return '<div class="vn-m">'+(p.count?p.count+'명 참여':'아직 투표한 사람이 없습니다')+'</div>'+p.top.map(r=>
+    '<div class="vn-r'+(r.k===1?' w':'')+'"><span class="vn-k">'+(r.names.length>1?'공동 ':'')+r.k+'위</span><span class="vn-n">'+
+    esc(r.names.slice(0,4).join(', '))+(r.names.length>4?' 외 '+(r.names.length-4):'')+'</span><span class="vn-c">'+r.n+'표</span></div>').join('');
+}
 // 투표 목록을 새로 받을 때마다 불린다. 다른 이름으로 받은 목록이면 참여 여부는 건드리지 않는다
 function vtNote(polls,name){
   const live=vtLive(polls);
-  vtOpenNow=live.map(p=>({title:p.title,end:p.end}));
+  vtOpenNow=live.map(p=>({title:p.title,end:p.end,count:p.count,top:vtTop3(p)}));
   try{localStorage.setItem(VT_NOW_KEY,JSON.stringify(vtOpenNow))}catch(e){}
   if(currentMember&&name===currentMember.name){vtMineErr=false;vtMine=live.map(p=>({id:p.id,title:p.title,done:!!(p.mine.length||p.hid)}))}
   vtNoteDraw();
@@ -4594,7 +4616,7 @@ function vtNote(polls,name){
 function vtNoteDraw(){
   const a=vtLive(vtOpenNow),now=document.getElementById('voteNow'),me=document.getElementById('voteMine');
   now.classList.toggle('show',a.length>0);
-  now.innerHTML=a.length?'<div class="vn-hd">🗳️ 현재 진행 중인 투표가 '+a.length+'개 있습니다</div>'+a.map(p=>'<div class="vn-t">· '+esc(p.title)+'</div>').join(''):'';
+  now.innerHTML=a.length?'<div class="vn-hd">🗳️ 현재 진행 중인 투표가 '+a.length+'개 있습니다</div>'+a.map(p=>'<div class="vn-p"><div class="vn-t">'+esc(p.title)+'</div>'+vtTopHtml(p)+'</div>').join(''):'';
   let h='';
   if(currentMember){
     if(vtMine)h=vtMine.length?'<div class="vn-hd">🗳️ '+esc(currentMember.name)+' 님의 투표 참여</div>'+vtMine.map(p=>

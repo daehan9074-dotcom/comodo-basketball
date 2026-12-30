@@ -5,7 +5,7 @@
  *  const V = VoteUI(host)   V.html() → 화면 HTML(Promise) · V.reset() 목록으로 · V.back() 뒤로(처리했으면 true) · V.goto(id)
  *  host = { scope() 팀이 바뀌면 처음부터 다시, list() 투표 목록, canMake(), me() 투표하는 사람(없으면 ''), needMe() 이름 입력칸으로,
  *           members() [{id,name}], top() 맨 위에 붙일 HTML, render() 다시 그리기, toast(글, 종류), esc,
- *           (선택) bossOnly '관리자만' 같은 문구, noEnd 마감 없는 투표 허용(기본이 '마감 없음', 저장할 때 free:true), imgMax 사진 글자 수 한도, src(사진) 실제 그림 주소(아직이면 ''), scrollTop(), busy(켬),
+ *           (선택) bossOnly '관리자만' 같은 문구, others() 있으면 후보에 이름 추가 가능(입력할 때 제안할 이름들, 저장할 때 extra:[이름]), allText '전체 회원' 대신 쓸 말, noEnd 마감 없는 투표 허용(기본이 '마감 없음', 저장할 때 free:true), imgMax 사진 글자 수 한도, src(사진) 실제 그림 주소(아직이면 ''), scrollTop(), busy(켬),
  *           save(투표, 초기화), vote(투표id, 항목id, 켬), item(투표id, 항목), delItem(투표id, 항목id), close(id), del(id) }
  * ========================================================= */
 (function () {
@@ -120,13 +120,28 @@
     }
 
     /* ---------- 만들기·설정 수정 ---------- */
+    /* 후보에 이름 추가 (host.others 가 있을 때만) */
+    const nmKey = (s) => s.replace(/\s+/g, '').toLowerCase();
+    const extraHtml = (d) => (!host.others ? '' : '<label class="f">이름 추가 (선택)</label><div class="row"><span class="grow">' + inp('d.nm', d.nm, 20, '예: 게스트 이름', ' list="vtOthers" autocomplete="off"') + '</span><button class="btn" data-vt="nmAdd">추가</button></div><datalist id="vtOthers">' + host.others().map((n) => '<option value="' + esc(n) + '"></option>').join('') + '</datalist>' +
+      (d.extra.length ? '<div class="vt-cd">' + d.extra.map((n, i) => '<button class="on" data-vt="nmDel" data-i="' + i + '" aria-label="' + esc(n) + ' 빼기">' + esc(n) + ' ✕</button>').join('') + '</div>' : ''));
+    function addName() { // 적어 둔 이름을 후보에 넣는다. 넣을 수 없으면 이유를 돌려준다
+      const d = V.d, n = (d.nm || '').trim(); if (!host.others || !n) return '';
+      const m = host.members().find((x) => nmKey(x.name) === nmKey(n));
+      if (m && d.who === 'pick') { if (!d.pick.includes(m.id)) d.pick = d.pick.concat(m.id); }
+      else if (m || d.extra.some((x) => nmKey(x) === nmKey(n))) return '이미 후보에 있는 이름입니다';
+      else if (d.extra.length >= 20) return '이름은 20명까지 추가할 수 있습니다';
+      else d.extra = d.extra.concat(n);
+      d.nm = ''; return '';
+    }
+    // 이미 만든 투표의 후보 중 기본 명단에 없는 사람 = 추가한 이름
+    const extraOf = (p) => { if (!host.others || p.type !== 'player') return []; const m = host.members().map((x) => x.id); return p.items.map((o) => o.id).filter((x) => !m.includes(x)); };
     function formHtml() {
       const d = V.d, q0 = d.id && polls.find((p) => p.id === d.id);
       const o = (k, a) => '<div class="vt-opt">' + a.map((x) => '<button data-vt="set" data-k="' + k + '" data-v="' + x[0] + '" class="' + (String(d[k]) === String(x[0]) ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
       return '<button class="vt-bk" data-vt="' + (d.id ? 'formBack' : 'list') + '">‹ ' + (d.id ? '투표로 돌아가기' : '투표 목록') + '</button><div class="card"><h2>' + (d.id ? '투표 설정 수정' : '투표 만들기') + '</h2>' +
         (d.id ? '' : '<label class="f">종류</label>' + o('type', [['player', '선수 뽑기'], ['text', '글자 항목'], ['item', '사진 항목']])) +
         '<label class="f">제목 *</label>' + inp('d.title', d.title, 40, d.type === 'player' ? '예: 금주의 베스트 플레이어' : d.type === 'text' ? '예: 굿즈 제작, 무엇을 만들까요?' : '예: 새 시즌 유니폼 고르기') +
-        (d.type === 'player' ? '<label class="f">후보</label>' + o('who', [['all', '전체 회원'], ['pick', '직접 고르기']]) + (d.who === 'pick' ? '<div class="vt-cd">' + host.members().map((m) => '<button data-vt="pick" data-id="' + esc(m.id) + '" class="' + (d.pick.includes(m.id) ? 'on' : '') + '" aria-pressed="' + d.pick.includes(m.id) + '">' + esc(m.name) + '</button>').join('') + '</div><p class="muted vt-g8">' + d.pick.length + '명 골랐습니다.</p>' : '')
+        (d.type === 'player' ? '<label class="f">후보</label>' + o('who', [['all', host.allText || '전체 회원'], ['pick', '직접 고르기']]) + (d.who === 'pick' ? '<div class="vt-cd">' + host.members().map((m) => '<button data-vt="pick" data-id="' + esc(m.id) + '" class="' + (d.pick.includes(m.id) ? 'on' : '') + '" aria-pressed="' + d.pick.includes(m.id) + '">' + esc(m.name) + '</button>').join('') + '</div><p class="muted vt-g8">' + d.pick.length + '명 골랐습니다.</p>' : '') + extraHtml(d)
           : (d.id ? '' : '<label class="f">미리 넣을 항목' + (d.type === 'item' ? ' (사진과 링크는 만든 뒤 항목마다 올립니다)' : '') + '</label>' + d.items.map((x, i) => '<div class="row vt-it"><span class="grow">' + inp('i.' + i, x, 40, '항목 ' + (i + 1)) + '</span><button class="btn gray sm" data-vt="itDel" data-i="' + i + '" aria-label="항목 ' + (i + 1) + ' 지우기">✕</button></div>').join('') + '<button class="btn line sm" data-vt="itAdd">+ 항목 칸 추가</button>') +
             '<label class="f">회원이 새 항목을 추가할 수 있나요?</label>' + o('add', [[true, '추가할 수 있음'], [false, host.bossOnly || '대표·임원만']]) + (d.type === 'text' ? '' : '<label class="f">사진 배열 (보는 사람이 바꿀 수도 있습니다)</label>' + o('lay', [[1, '크게 (1열)'], [2, '2열'], [3, '3열']]))) +
         '<label class="f">한 사람이 몇 개까지 투표하나요?</label><div class="vt-st"><div class="s"><button data-vt="mx" data-v="-1" aria-label="줄이기">−</button><b>' + (d.max === NOLIMIT ? '전부' : d.max + '개') + '</b><button data-vt="mx" data-v="1" aria-label="늘리기">+</button></div><div class="vt-opt grow"><button data-vt="mxAll" class="' + (d.max === NOLIMIT ? 'on' : '') + '">제한 없음</button></div></div>' +
@@ -137,8 +152,8 @@
         (!q0 || !q0.count ? '' : d.block ? '<div class="vt-blk"><b>이대로는 저장할 수 없습니다</b><br>' + esc(d.block) + '<br>투표를 초기화하면 바꾼 설정으로 다시 투표할 수 있습니다. 항목과 나머지 설정은 그대로 남습니다.<button class="btn danger block vt-g12" data-vt="rsAsk">투표 초기화하고 다시 시작</button></div>'
           : '<button class="btn danger block vt-g8" data-vt="rsAsk">투표 초기화하고 다시 시작</button>') + '</div>';
     }
-    function newDraft() { return { type: 'player', title: '', who: 'all', pick: [], items: ['', ''], add: true, lay: 2, max: 1, anon: true, free: !!host.noEnd, end: defEnd() }; }
-    const editDraft = (p) => ({ id: p.id, type: p.type, title: p.title, who: p.all ? 'all' : 'pick', pick: p.type === 'player' ? p.items.map((o) => o.id) : [], items: [], add: p.add, lay: p.lay, max: p.max, anon: p.anon, free: !!host.noEnd && (p.closed || !p.end), end: host.noEnd && (p.closed || !p.end) ? defEnd() : p.end, block: '' });
+    function newDraft() { return { type: 'player', title: '', who: 'all', pick: [], extra: [], nm: '', items: ['', ''], add: true, lay: 2, max: 1, anon: true, free: !!host.noEnd, end: defEnd() }; }
+    const editDraft = (p) => ({ id: p.id, type: p.type, title: p.title, who: p.all ? 'all' : 'pick', pick: p.type === 'player' ? p.items.map((o) => o.id).filter((x) => !extraOf(p).includes(x)) : [], extra: extraOf(p), nm: '', items: [], add: p.add, lay: p.lay, max: p.max, anon: p.anon, free: !!host.noEnd && (p.closed || !p.end), end: host.noEnd && (p.closed || !p.end) ? defEnd() : p.end, block: '' });
     function changes(q0, d) { // 초기화 확인창에 보여 줄 '바뀌는 설정'
       const nm = (n) => (n === NOLIMIT ? '제한 없음' : n + '개'), c = [];
       if (q0.title !== d.title.trim()) c.push('제목: ' + d.title.trim());
@@ -147,7 +162,7 @@
       if (q0.type !== 'player' && q0.add !== d.add) c.push('회원 항목 추가: ' + (d.add ? '허용' : '막음'));
       if (q0.type === 'item' && q0.lay !== d.lay) c.push('사진 배열: ' + d.lay + '열');
       const end = d.free ? '' : d.end; if (q0.end !== end) c.push('마감: ' + (endText(end) || '없음'));
-      if (q0.type === 'player' && (q0.all !== (d.who === 'all') || (d.who !== 'all' && q0.items.map((o) => o.id).sort().join() !== d.pick.slice().sort().join()))) c.push('후보 변경');
+      if (q0.type === 'player' && (q0.all !== (d.who === 'all') || (d.who !== 'all' && q0.items.map((o) => o.id).sort().join() !== d.pick.concat(d.extra).sort().join()) || extraOf(q0).sort().join() !== d.extra.slice().sort().join())) c.push('후보 변경');
       return c;
     }
 
@@ -205,7 +220,8 @@
     async function submit(reset) {
       const d = V.d;
       if (!d.title.trim()) return say('제목을 입력하세요');
-      if (d.type === 'player' && d.who === 'pick' && d.pick.length < 2) return say('후보를 두 명 이상 고르세요');
+      if (d.type === 'player') { const m = addName(); if (m) return say(m); } // 이름을 적고 '추가'를 안 눌렀어도 넣는다
+      if (d.type === 'player' && d.who === 'pick' && d.pick.length + d.extra.length < 2) return say('후보를 두 명 이상 고르세요');
       const r = await send(() => host.save(Object.assign({}, d, { block: undefined }), !!reset), reset ? '초기화하고 다시 시작했습니다' : d.id ? '수정했습니다' : '투표를 시작했습니다');
       if (!r) return;
       if (r.block) { d.block = r.block; await draw(); const b = document.querySelector('.vt-blk'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
@@ -220,6 +236,7 @@
       formBack: () => { const id = V.d.id; V = fresh(); V.view = 'poll'; V.cur = id; draw(true); },
       set: (d) => { V.d.block = ''; V.d[d.k] = d.v === 'true' ? true : d.v === 'false' ? false : d.k === 'lay' ? +d.v : d.v; draw(); },
       pick: (d) => { const a = V.d.pick; V.d.pick = a.includes(d.id) ? a.filter((x) => x !== d.id) : a.concat(d.id); draw(); },
+      nmAdd: () => { const m = addName(); if (m) return say(m); V.d.block = ''; draw(); }, nmDel: (d) => { V.d.extra = V.d.extra.filter((x, i) => i !== +d.i); draw(); },
       itAdd: () => { if (V.d.items.length < 60) V.d.items.push(''); draw(); }, itDel: (d) => { V.d.items.splice(+d.i, 1); draw(); },
       mx: (d) => { const q = V.d; q.block = ''; q.max = q.max === NOLIMIT ? (+d.v < 0 ? 3 : NOLIMIT) : Math.min(20, Math.max(1, q.max + +d.v)); draw(); },
       mxAll: () => { V.d.block = ''; V.d.max = V.d.max === NOLIMIT ? 1 : NOLIMIT; draw(); },
@@ -260,7 +277,7 @@
       try { V.f.img = await shrink(e.target.files[0], host.imgMax || 260000); } catch (x) { return say(x.message); }
       if (V.ov) drawOv(); else draw();
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.vk === 'tN') { e.preventDefault(); ACT.txAdd(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.vk === 'tN') { e.preventDefault(); ACT.txAdd(); } else if (e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.vk === 'd.nm') { e.preventDefault(); ACT.nmAdd(); } });
     return { html, reset: () => { V = fresh(); drawOv(); }, hide: closeOv,
       back: () => { if (V.ov) { closeOv(); return true; } if (V.view === 'list') return false; if (V.view === 'new' && V.d.id) ACT.formBack(); else ACT.list(); return true; } };
   };
