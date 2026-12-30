@@ -4559,7 +4559,7 @@ async function vtNameOk(){
 }
 function vtNameNo(){vtName='';vtTyped='';vtReload()}
 const VT=VoteUI({
-  esc,toast,render:vtRender,scope:()=>'komodo',top:vtTop,me:()=>vtName,canMake:()=>!!adminPw,bossOnly:'관리자만',imgMax:120000,src:vtSrc,
+  esc,toast,render:vtRender,scope:()=>'komodo',top:vtTop,me:()=>vtName,canMake:()=>!!adminPw,bossOnly:'관리자만',noEnd:true,imgMax:120000,src:vtSrc,
   scrollTop:()=>{document.getElementById('modalBox').scrollTop=0},
   needMe:()=>{document.getElementById('modalBox').scrollTop=0;const i=document.getElementById('vtNameIn');if(i)i.focus()},
   busy:b=>{const x=document.getElementById('vtBox');if(x)x.classList.toggle('vt-busy',b)},
@@ -4582,7 +4582,7 @@ const VT=VoteUI({
 const VT_NOW_KEY='komodo_vote_now_v1';
 let vtOpenNow=[],vtMine=null,vtMineErr=false;
 const vtNowKst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,16);   // 마감 시각과 같은 모양(한국 시간)
-const vtLive=a=>a.filter(p=>!p.closed&&p.end>vtNowKst());
+const vtLive=a=>a.filter(p=>!p.closed&&(!p.end||p.end>vtNowKst()));
 // 투표 목록을 새로 받을 때마다 불린다. 다른 이름으로 받은 목록이면 참여 여부는 건드리지 않는다
 function vtNote(polls,name){
   const live=vtLive(polls);
