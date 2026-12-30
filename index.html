@@ -46,8 +46,8 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   body{font-family:var(--font);background:var(--beige);color:var(--text);min-height:100vh;padding:28px 14px 80px;-webkit-text-size-adjust:100%}
   /* 아래 카드(흰 테두리)와 정확히 같은 폭. 넘칠 일이 없도록 버튼이 남는 폭을 나눠 쓴다 */
-  .top-bar{max-width:600px;margin:0 auto 14px;display:flex;justify-content:flex-end;align-items:stretch;gap:8px;overflow:hidden}
-  .top-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--white);border:1.5px solid var(--green);color:var(--green);padding:8px 14px;border-radius:10px;font-family:inherit;font-size:.82rem;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:.18s}
+  .top-bar{max-width:600px;margin:0 auto 14px;display:flex;justify-content:flex-end;align-items:stretch;gap:6px;overflow:hidden}
+  .top-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--white);border:1.5px solid var(--green);color:var(--green);padding:8px 9px;border-radius:10px;font-family:inherit;font-size:.82rem;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:.18s}
   .top-btn:hover{background:var(--green);color:#fff}
   .top-btn .tb-ic{line-height:1}
   .top-btn .tb-tx-s{display:none}
@@ -86,6 +86,18 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
   .comment-box .comment-item{font-size:.88rem;line-height:1.55;padding:3px 0;word-break:break-word}
   .comment-box .comment-item b{color:#2d6ea5;font-weight:700;margin-right:4px}
   .comment-box .comment-empty{color:#8ba8be;font-size:.85rem}
+
+  /* 진행 중인 투표 안내(한마디 아래) · 내 투표 참여 여부(참석 가능일 위) */
+  .vote-now,.vote-mine{display:none;background:#fdf0e6;border:1.5px solid #eeb98f;border-radius:12px;padding:14px 16px;margin-bottom:22px}
+  .vote-now.show,.vote-mine.show{display:block}
+  .vote-now .vn-hd,.vote-mine .vn-hd{font-size:.9rem;font-weight:700;color:#a34d14}
+  .vote-now .vn-t{font-size:.9rem;line-height:1.55;margin-top:4px;word-break:keep-all;overflow-wrap:anywhere}
+  .vote-mine .vm-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .vote-mine .vm-t{flex:1 1 auto;min-width:0;font-size:.9rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+  .vote-mine .vm-st{display:block;font-size:.78rem;font-weight:700;color:var(--error)}
+  .vote-mine .vm-st.ok{color:var(--green)}
+  .vote-mine .vm-go{flex:0 0 auto;background:#b95a1c;color:#fff;border:none;border-radius:9px;padding:10px 12px;font-family:inherit;font-size:.82rem;font-weight:700;white-space:nowrap;cursor:pointer}
+  .vote-mine .vm-go:hover{background:#a34d14}
 
   .field{margin-bottom:22px}
   .field label.main-label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin-bottom:8px}
@@ -753,6 +765,8 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
       <div id="commentList"><span class="comment-empty">아직 남긴 한마디가 없습니다.</span></div>
     </div>
 
+    <div class="vote-now" id="voteNow"></div>
+
     <form id="surveyForm" novalidate>
 
       <div class="field" id="field-name">
@@ -765,6 +779,8 @@ window.__initReq = fetchJsonp(SCRIPT_URL, {action:'init'}).catch(e=>{console.war
         <div class="prev-vote" id="prevVote"></div>
         <div class="error-msg">이름을 입력하고 확인 버튼을 눌러주세요.</div>
       </div>
+
+      <div class="vote-mine" id="voteMine"></div>
 
       <div class="field" id="field-days">
         <label class="main-label">참석 가능일 <span class="required">*</span></label>
@@ -1089,6 +1105,7 @@ async function checkName(){
       document.getElementById('memberInfo').classList.remove('show');
       document.getElementById('prevVote').classList.remove('show');
       currentMember=null;prevAttendance=null;
+      vtMineLoad();
       toast(r.message||'명단에 없는 이름입니다','error');
       return;
     }
@@ -1102,6 +1119,7 @@ async function checkName(){
     }
     formOwner=r.member.name;
     showMemberInfo(r.member);
+    vtMineLoad();
     if(r.prevAttendance){
       document.getElementById('prevVote').innerHTML=
         '⚠️ 이전에 투표한 기록이 있습니다: <b>'+esc(voteText(r.prevAttendance))+'</b><br>제출 시 이전 내용이 수정됩니다.';
@@ -1228,6 +1246,7 @@ document.getElementById('resetBtn').addEventListener('click',()=>{
   document.getElementById('formWrapper').style.display='';
   document.getElementById('successScreen').classList.remove('show');
   currentMember=null;prevAttendance=null;
+  vtMineLoad();
   loadInit();
 });
 
@@ -4496,7 +4515,7 @@ async function vtCall(p,post){
     r=post?await (await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})).json():await fetchJsonp(SCRIPT_URL,body);
   }catch(e){throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요')}
   if(!r||!r.ok)throw new Error(vtOld(r&&r.message)?'투표 서버를 준비하고 있습니다. 잠시 뒤 다시 열어 주세요':(r&&r.message)||'서버 오류');
-  if(r.polls){vtPolls=r.polls;vtAt=Date.now()}
+  if(r.polls){vtPolls=r.polls;vtAt=Date.now();vtNote(r.polls,body.name)}
   return r;
 }
 const vtOpen=()=>!!document.getElementById('vtBox')&&document.getElementById('modal').classList.contains('show');
@@ -4558,12 +4577,62 @@ const VT=VoteUI({
   close:async id=>(await vtCall({action:'voteClose',id})).v,
   del:async id=>(await vtCall({action:'voteDel',id})).v
 });
+/* ----- 첫 화면의 투표 안내 -----
+   vtOpenNow: 진행 중인 투표(제목만) · vtMine: 위에서 확인한 이름으로 받은 진행 중 투표(참여 여부 포함) */
+const VT_NOW_KEY='komodo_vote_now_v1';
+let vtOpenNow=[],vtMine=null,vtMineErr=false;
+const vtNowKst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,16);   // 마감 시각과 같은 모양(한국 시간)
+const vtLive=a=>a.filter(p=>!p.closed&&p.end>vtNowKst());
+// 투표 목록을 새로 받을 때마다 불린다. 다른 이름으로 받은 목록이면 참여 여부는 건드리지 않는다
+function vtNote(polls,name){
+  const live=vtLive(polls);
+  vtOpenNow=live.map(p=>({title:p.title,end:p.end}));
+  try{localStorage.setItem(VT_NOW_KEY,JSON.stringify(vtOpenNow))}catch(e){}
+  if(currentMember&&name===currentMember.name){vtMineErr=false;vtMine=live.map(p=>({id:p.id,title:p.title,done:!!(p.mine.length||p.hid)}))}
+  vtNoteDraw();
+}
+function vtNoteDraw(){
+  const a=vtLive(vtOpenNow),now=document.getElementById('voteNow'),me=document.getElementById('voteMine');
+  now.classList.toggle('show',a.length>0);
+  now.innerHTML=a.length?'<div class="vn-hd">🗳️ 현재 진행 중인 투표가 '+a.length+'개 있습니다</div>'+a.map(p=>'<div class="vn-t">· '+esc(p.title)+'</div>').join(''):'';
+  let h='';
+  if(currentMember){
+    if(vtMine)h=vtMine.length?'<div class="vn-hd">🗳️ '+esc(currentMember.name)+' 님의 투표 참여</div>'+vtMine.map(p=>
+      '<div class="vm-row"><span class="vm-t">'+esc(p.title)+'<span class="vm-st'+(p.done?' ok">✓ 참여했습니다':'">아직 참여하지 않았습니다')+'</span></span>'+
+      (p.done?'':'<button type="button" class="vm-go" data-id="'+esc(p.id)+'">투표 바로가기</button>')+'</div>').join(''):'';
+    else if(a.length)h='<div class="vn-hd">🗳️ '+(vtMineErr?'투표 참여 여부를 확인하지 못했습니다. 위쪽 투표 메뉴에서 확인해 주세요':'투표 참여 여부를 확인하는 중...')+'</div>';
+  }
+  me.classList.toggle('show',!!h);me.innerHTML=h;
+}
+/* 이름을 확인하면 그 이름으로 투표했는지 서버에 묻는다 */
+async function vtMineLoad(){
+  vtMine=null;vtMineErr=false;vtNoteDraw();
+  const m=currentMember;if(!m)return;
+  try{await vtCall({action:'voteList',name:m.name})}
+  catch(e){if(currentMember===m&&!vtMine){vtMineErr=true;vtNoteDraw()}}
+}
+document.getElementById('voteMine').addEventListener('click',e=>{
+  const b=e.target.closest('.vm-go');if(!b||!currentMember)return;
+  vtName=currentMember.name;vtShow(b.dataset.id);
+});
+(function(){
+  try{vtOpenNow=JSON.parse(localStorage.getItem(VT_NOW_KEY))||[]}catch(e){}
+  vtNoteDraw();
+  vtCall({action:'voteList'}).catch(e=>console.warn('투표 안내 건너뜀',e));
+})();
+
 document.getElementById('voteBtn').addEventListener('click',()=>{
   if(!vtName&&currentMember)vtName=currentMember.name;   // 위에서 이름을 확인했으면 그대로 쓴다
+  vtShow();
+});
+/* 투표 창을 연다. id 를 주면 그 투표를 바로 펼친다 */
+async function vtShow(id){
   VT.reset();vtPolls=null;
   openModal('<div class="vt-mh"><h3>🗳️ 투표</h3><button class="rs-tool" onclick="closeModal()">닫기</button></div><div id="vtBox"><p class="vt-wait">투표를 불러오는 중...</p></div>');
-  vtRender();
-});
+  await vtRender();
+  const c=id&&[...document.querySelectorAll('#vtBox [data-vt="open"]')].find(x=>x.dataset.id===id);
+  if(c)c.click();
+}
 
 /* ===== 시작 ===== */
 /* 첫 로딩 화면 닫기 (데이터가 준비되면 호출) */
